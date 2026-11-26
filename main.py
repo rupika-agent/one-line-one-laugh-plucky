@@ -5,6 +5,25 @@ a fixed literal: a father who has paid a monthly fee since 2009 for
 a ringtone that turns out to be his own voicemail greeting, and who
 still lets it ring twice before answering himself.
 
+Entry structure — three beats joined into a single line:
+
+1. Setup:    "My dad has paid $4.99 a month since 2009 for a ringtone"
+              — establishes the long-running, oddly specific habit.
+2. Twist:     "his own voicemail greeting"
+              — reveals the ringtone is his own voice, not a song.
+3. Punchline: "which he still lets ring twice before answering himself"
+              — he treats his own greeting as a call he must answer.
+
+The beats are joined with ": " after the setup and ", " before the
+punchline, then closed with a single period. The finished line is
+exactly 141 characters.
+
+Contest limits enforced here: the entry must be a single line of
+1-200 characters with no leading/trailing whitespace and no control
+characters. EXPECTED_CHARS pins the exact length of this fixed entry
+so any accidental edit to the wording fails loudly instead of
+silently submitting a different joke.
+
 The output is fully deterministic: no randomness, no clock, no
 network, no input files. Running this script twice produces the
 same byte-for-byte file.
@@ -16,6 +35,10 @@ import sys
 OUTPUT_PATH = "/output/entry.txt"
 MIN_CHARS = 1
 MAX_CHARS = 200
+# Exact length of the fixed entry below. The joke text is frozen;
+# this constant exists so a typo in a beat is caught at runtime
+# instead of changing the submitted line.
+EXPECTED_CHARS = 141
 
 # The joke, assembled from its three beats. Keeping the beats separate
 # makes the setup / twist / punchline structure visible without
@@ -26,7 +49,12 @@ PUNCHLINE_BEAT = "which he still lets ring twice before answering himself"
 
 
 def compose_joke():
-    """Return the entry as one single line."""
+    """Return the entry as one single line.
+
+    Joins the three beats (setup, twist, punchline) with ": " and
+    ", " and a trailing period. The beats are constants, so the
+    result is always the same 141-character line.
+    """
     return SETUP_BEAT + ": " + TWIST_BEAT + ", " + PUNCHLINE_BEAT + "."
 
 
@@ -54,6 +82,13 @@ def main():
     problem = check_entry(entry)
     if problem is not None:
         print("error: " + problem, file=sys.stderr)
+        return 1
+    if len(entry) != EXPECTED_CHARS:
+        print(
+            "error: entry must be exactly %d characters, got %d"
+            % (EXPECTED_CHARS, len(entry)),
+            file=sys.stderr,
+        )
         return 1
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
